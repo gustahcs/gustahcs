@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+/* Cores do protótipo. light-dark() acompanha o tema do aparelho. */
+:root {
+  color-scheme: light dark;
+}
+
+@theme {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --color-fundo: light-dark(#fff, #000);
+  --color-grupo: light-dark(#f2f2f7, #000);
+  --color-celula: light-dark(#fff, #1c1c1e);
+  --color-tinta: light-dark(#000, #fff);
+  --color-suave: light-dark(#66666b, #9b9ba3);
+  --color-linha: light-dark(#c6c6c8, #38383a);
+  --color-preenchido: light-dark(#e9e9eb, #26262a);
+  --color-azul: light-dark(#0071ec, #0974df);
+  --color-link: light-dark(#0062ce, #4aa3ff);
+  --color-erro: light-dark(#d70015, #ff6961);
+  --color-ok: light-dark(#34c759, #30d158);
+}
