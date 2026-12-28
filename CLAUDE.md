@@ -7,14 +7,14 @@ App web em português do Brasil para organizar um evento entre amigos (churrasco
 ## Produto
 
 - **Criar:** o organizador descreve o evento por texto, áudio ou print. O assistente preenche nome, data, local, valor por pessoa, itens e convidados. O organizador confere e cria.
-- **Participar:** o convidado abre o link, informa o celular e avisa na conversa o que comprou, por texto, áudio ou foto da nota. O assistente registra item, valor e pessoa.
+- **Participar:** o convidado abre o link, confirma o celular com um código e avisa na conversa o que comprou, por texto, áudio ou foto da nota. O assistente registra item, valor e pessoa.
 - **Desfazer:** todo registro feito pelo assistente pode ser desfeito.
 - **Contas:** mostra quem está em dia, quem falta e quem tem a receber.
 - **Fim:** o app escreve um resumo com um prêmio engraçado para cada pessoa.
 
 ### Telas do protótipo
 
-1. **Entrar:** celular; o nome só é pedido no primeiro acesso.
+1. **Entrar:** celular e código de confirmação (o código não está no protótipo); o nome só é pedido no primeiro acesso.
 2. **Eventos:** lista e "Novo evento" (texto, Falar, Print), ou "Preencher na mão".
 3. **Confira o evento:** formulário para criar e editar; Pix e forma de ajudar ficam recolhidos.
 4. **Evento:** abas Conversa, Lista e Contas. A partir de 860px, conversa à esquerda e o resto à direita.
@@ -75,8 +75,10 @@ O app guarda celular, chave Pix (às vezes CPF), fotos de notas e conversas. O r
 - **Realtime e Storage:** as mesmas regras do banco. Fotos em bucket privado, com link assinado de curta duração.
 - **Servidor:** toda Server Action e rota confere sessão, participação no evento e formato da entrada. Nunca confie em id, papel ou valor vindos do navegador.
 - **Link do evento:** código aleatório de pelo menos 128 bits, que o organizador possa trocar. Quem tem só o link vê o mínimo para entrar: nada de celulares, chave Pix ou conversa. Página do evento com `noindex`.
-- **Celular:** não prova identidade sem confirmação. Hash de celular não é anônimo, pois dá para testar todos os números. Nunca mostre o celular de um convidado aos outros.
-- **Entrada:** limite tentativas por celular e por IP. A resposta não revela se um número já tem cadastro.
+- **Celular:** o código de confirmação é obrigatório para organizador e convidado. Sem ele, ninguém lê nem registra nada no evento. Decisão do dono: não crie atalho sem código, nem para ganhar tempo.
+- **Rapidez com código:** o código é pedido uma vez por aparelho e a sessão continua ativa. Use `autocomplete="one-time-code"` e envie ao completar os dígitos.
+- **Dados do celular:** Hash de celular não é anônimo, pois dá para testar todos os números. Nunca mostre o celular de um convidado aos outros.
+- **Entrada:** limite envios e tentativas de código por celular e por IP. O código expira em poucos minutos e só vale uma vez. A resposta não revela se um número já tem cadastro.
 - **Assistente:** envie só o necessário (nomes, itens e valores), nunca celular ou chave Pix. Ele só propõe ações; o servidor valida e grava.
 - **Logs:** sem celular, chave Pix, conversa, foto ou link do evento.
 - **Exclusão:** apagar um evento apaga também conversas e fotos.
