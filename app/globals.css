@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* O protótipo é só referência: não deve gerar classes. */
+@source not "../prototipo-racha.html";
+
 /* Cores do protótipo. light-dark() acompanha o tema do aparelho. */
 :root {
   color-scheme: light dark;

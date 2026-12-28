@@ -19,7 +19,7 @@ App web em português do Brasil para organizar um evento entre amigos (churrasco
 3. **Confira o evento:** formulário para criar e editar; Pix e forma de ajudar ficam recolhidos.
 4. **Evento:** abas Conversa, Lista e Contas. A partir de 860px, conversa à esquerda e o resto à direita.
 
-O protótipo (`prototipo-racha.html`) é a referência de telas, textos, visual e cálculo, mas não está no repositório. Peça ao dono antes de construir uma tela.
+O protótipo (`prototipo-racha.html`, na raiz) é a referência de telas, textos, visual e cálculo. Leia-o antes de construir uma tela. Ele não faz parte do app: não importe nem edite. Onde `lib/` difere dele, vale `lib/`, que corrige erros de leitura de valores.
 
 ### Regras de cálculo
 
