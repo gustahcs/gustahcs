@@ -64,3 +64,21 @@ O protótipo (`prototipo-racha.html`, na raiz) é a referência de telas, textos
 - Fonte do sistema, sem fontes da web. Pense antes de somar dependências ao caminho do convidado.
 - Alvos de toque com pelo menos 44px, temas claro e escuro, foco visível.
 - Segredos só em variáveis de ambiente, nunca no repositório.
+
+## Segurança e privacidade
+
+O app guarda celular, chave Pix (às vezes CPF), fotos de notas e conversas. O repositório é público. Estas regras valem para toda mudança:
+
+- **Repositório:** nada de segredo, dado real ou print de usuário em código, teste, commit ou log. Use dados fictícios.
+- **Chaves:** a chave secreta do Supabase e a do provedor de IA só existem no servidor, em módulos com `import "server-only"`. Nunca use `NEXT_PUBLIC_` nelas.
+- **Banco:** RLS ligada em toda tabela desde a migração que a cria. Só participantes leem um evento; só o organizador o edita. Teste também o acesso negado.
+- **Realtime e Storage:** as mesmas regras do banco. Fotos em bucket privado, com link assinado de curta duração.
+- **Servidor:** toda Server Action e rota confere sessão, participação no evento e formato da entrada. Nunca confie em id, papel ou valor vindos do navegador.
+- **Link do evento:** código aleatório de pelo menos 128 bits, que o organizador possa trocar. Quem tem só o link vê o mínimo para entrar: nada de celulares, chave Pix ou conversa. Página do evento com `noindex`.
+- **Celular:** não prova identidade sem confirmação. Hash de celular não é anônimo, pois dá para testar todos os números. Nunca mostre o celular de um convidado aos outros.
+- **Entrada:** limite tentativas por celular e por IP. A resposta não revela se um número já tem cadastro.
+- **Assistente:** envie só o necessário (nomes, itens e valores), nunca celular ou chave Pix. Ele só propõe ações; o servidor valida e grava.
+- **Logs:** sem celular, chave Pix, conversa, foto ou link do evento.
+- **Exclusão:** apagar um evento apaga também conversas e fotos.
+
+O protótipo não segue estas regras: identifica por hash do celular sem confirmação, lê todos os dados no navegador e põe a chave Pix no convite. Copie dele as telas, não o acesso a dados.
