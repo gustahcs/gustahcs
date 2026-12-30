@@ -7,14 +7,14 @@ App web em português do Brasil para organizar um evento entre amigos (churrasco
 ## Produto
 
 - **Criar:** o organizador descreve o evento por texto, áudio ou print. O assistente preenche nome, data, local, valor por pessoa, itens e convidados. O organizador confere e cria.
-- **Participar:** o convidado abre o link, confirma o celular com um código e avisa na conversa o que comprou, por texto, áudio ou foto da nota. O assistente registra item, valor e pessoa.
+- **Participar:** o convidado abre o link, toca em Entrar, escolhe seu nome e avisa na conversa o que comprou, por texto, áudio ou foto da nota. O assistente registra item, valor e pessoa.
 - **Desfazer:** todo registro feito pelo assistente pode ser desfeito.
 - **Contas:** mostra quem está em dia, quem falta e quem tem a receber.
 - **Fim:** o app escreve um resumo com um prêmio engraçado para cada pessoa.
 
 ### Telas do protótipo
 
-1. **Entrar:** celular e código de confirmação (o código não está no protótipo); o nome só é pedido no primeiro acesso.
+1. **Entrar:** só o nome, no primeiro acesso do aparelho. O protótipo pede celular; o app não.
 2. **Eventos:** lista e "Novo evento" (texto, Falar, Print), ou "Preencher na mão".
 3. **Confira o evento:** formulário para criar e editar; Pix e forma de ajudar ficam recolhidos.
 4. **Evento:** abas Conversa, Lista e Contas. A partir de 860px, conversa à esquerda e o resto à direita.
@@ -33,7 +33,7 @@ O protótipo (`prototipo-racha.html`, na raiz) é a referência de telas, textos
 ## Stack
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript estrito, Tailwind 4, Vitest 5, npm.
-- Deploy na Vercel. Supabase: banco, Auth por celular e Realtime prontos no ambiente local. Na nuvem, o projeto `racha` (São Paulo) já tem o banco, mas **a entrada por celular ainda não foi configurada**. Storage e assistente de IA ainda não existem.
+- Deploy na Vercel. Supabase: banco, sessão anônima por aparelho e Realtime. Na nuvem, projeto `racha` (São Paulo). Storage e assistente de IA ainda não existem.
 - TypeScript fica no 6: o `eslint-config-next` 16 não funciona com o 7.
 - O Next muda entre versões. Antes de usar uma API, leia o guia em `node_modules/next/dist/docs/`.
 
@@ -50,8 +50,6 @@ O protótipo (`prototipo-racha.html`, na raiz) é a referência de telas, textos
 | `npm run banco` | sobe o Supabase local (precisa de Docker); copie `.env.example` para `.env.local` |
 | `npm run test:banco` | **zera o banco local** e roda os testes de ataque; rode ao mexer em `supabase/`, `servidor/` ou `app/acoes.ts` |
 | `npm run banco:tipos` | gera `servidor/banco.ts` depois de mudar o banco |
-
-No local, entre com (23) 90000-0001 a 0004 e o código 123456.
 
 ## Estrutura
 
@@ -76,30 +74,26 @@ No local, entre com (23) 90000-0001 a 0004 e o código 123456.
 
 ## Segurança e privacidade
 
-O app guarda celular, chave Pix (às vezes CPF), fotos de notas e conversas. O repositório é público. Estas regras valem para toda mudança:
+O app guarda nomes, chave Pix (às vezes celular ou CPF), fotos de notas e conversas. O repositório é público. Estas regras valem para toda mudança:
 
 - **Repositório:** nada de segredo, dado real ou print de usuário em código, teste, commit ou log. Use dados fictícios.
 - **Chaves:** a chave secreta do Supabase e a do provedor de IA só existem no servidor, em módulos com `import "server-only"`. Nunca use `NEXT_PUBLIC_` nelas.
 - **Banco:** RLS ligada em toda tabela desde a migração que a cria. Só participantes leem um evento; só o organizador o edita. Teste também o acesso negado.
 - **Escrita:** o navegador e o servidor não gravam em tabelas, só chamam funções `security definer` com `set search_path = ''`. Cada uma começa com `exigir_participante` ou `exigir_organizador`. Função nova precisa de `grant` explícito e de um teste de ataque.
-- **Sessão:** só vale a aberta por código (`privado.usuario()` confere). Fica em cookie `HttpOnly`; o navegador recebe apenas o passe curto do tempo real.
+- **Sessão:** anônima, uma por aparelho, aberta pelo navegador (o limite por IP vale por pessoa). `privado.usuario()` só aceita essa. Fica em cookie `HttpOnly`; o navegador recebe apenas o passe curto do tempo real.
 - **Erros:** só mensagens com código `RA001` chegam à tela.
 - **Golpe do Pix:** trocar a chave gera um aviso na conversa. Não remova. Convite e cobrança não levam a chave.
 - **Realtime e Storage:** as mesmas regras do banco. Fotos em bucket privado, com link assinado de curta duração.
 - **Servidor:** toda Server Action e rota confere sessão, participação no evento e formato da entrada. Nunca confie em id, papel ou valor vindos do navegador.
 - **Link do evento:** código aleatório de pelo menos 128 bits, que o organizador possa trocar. Quem tem só o link vê o mínimo para entrar: nada de celulares, chave Pix ou conversa. Página do evento com `noindex`.
-- **Celular:** o código de confirmação é obrigatório para organizador e convidado. Sem ele, ninguém lê nem registra nada no evento. Decisão do dono: não crie atalho sem código, nem para ganhar tempo.
-- **Rapidez com código:** o código é pedido uma vez por aparelho e a sessão continua ativa. Use `autocomplete="one-time-code"` e envie ao completar os dígitos.
-- **Dados do celular:** Hash de celular não é anônimo, pois dá para testar todos os números. Nunca mostre o celular de um convidado aos outros.
-- **Entrada:** limite envios e tentativas de código por celular e por IP. O código expira em poucos minutos e só vale uma vez. A resposta não revela se um número já tem cadastro.
+- **Sem código:** decisão do dono: nada de celular, SMS, senha ou CAPTCHA na entrada. Quem tem o link entra, então o link é a chave: nunca o ponha em log, prévia ou página pública. Sair do aparelho perderia o acesso, por isso não há botão Sair. Trocar de aparelho cria outra pessoa.
 - **Assistente:** envie só o necessário (nomes, itens e valores), nunca celular ou chave Pix. Ele só propõe ações; o servidor valida e grava.
 - **Logs:** sem celular, chave Pix, conversa, foto ou link do evento.
 - **Exclusão:** apagar um evento apaga também conversas e fotos.
 
 ### Antes de publicar
 
-- Supabase: desligar e-mail e login anônimo; ligar a confirmação de celular; código de 6 dígitos com validade de 5 minutos e 60 segundos entre envios; nenhum número de teste. Não use `supabase config push`: a configuração local tem números de teste.
-- SMS: ligar CAPTCHA (golpistas disparam SMS em massa para gerar custo), limitar o envio ao Brasil e pôr teto de gasto no provedor. A tela de entrada ainda precisa enviar o CAPTCHA.
+- Supabase: ligar login anônimo; desligar e-mail e celular. Não use `supabase config push`: a configuração local tem números de teste, usados só para provar que essa sessão não abre nada.
 - Rodar os avisos de segurança do Supabase depois de aplicar as migrações. O aviso sobre funções `SECURITY DEFINER` chamáveis por quem entrou é esperado: é o desenho da escrita, coberto por `npm run test:banco`.
 
-O protótipo não segue estas regras: identifica por hash do celular sem confirmação, lê todos os dados no navegador e põe a chave Pix no convite. Copie dele as telas, não o acesso a dados.
+O protótipo não segue estas regras: identifica por hash do celular, lê todos os dados no navegador e põe a chave Pix no convite. Copie dele as telas, não o acesso a dados.

@@ -28,5 +28,5 @@ export const banco = cache(async () => {
 /** Confere a assinatura da sessão. O banco confere de novo a cada consulta. */
 export const temSessao = cache(async () => {
   const { data } = await (await banco()).auth.getClaims();
-  return Boolean(data?.claims.phone);
+  return Boolean(data?.claims.is_anonymous);
 });

@@ -25,12 +25,7 @@ export async function abrirSessao(acesso: string, renovacao: string): Promise<Re
     access_token: acesso,
     refresh_token: renovacao,
   });
-  return error ? { erro: "Não consegui entrar. Peça outro código." } : null;
-}
-
-export async function sair() {
-  await (await banco()).auth.signOut({ scope: "local" });
-  redirect("/");
+  return error ? { erro: "Não consegui entrar. Tente de novo." } : null;
 }
 
 export async function salvarNome(_: Resultado, dados: FormData): Promise<Resultado> {

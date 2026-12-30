@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default async function PaginaEvento({ params }: PageProps<"/e/[codigo]">) {
   const { codigo } = await params;
   if (!configSupabase()) redirect("/");
-  if (!(await temSessao())) return <Entrar titulo="Você foi convidado" />;
+  if (!(await temSessao())) return <Entrar convite />;
 
   const dados = await buscarEvento(codigo);
   if (dados) return <EventoAoVivo dados={dados} />;

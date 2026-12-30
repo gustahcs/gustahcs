@@ -12,11 +12,17 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url)) {
 type Cliente = SupabaseClient<Database>;
 const novoCliente = (): Cliente => createClient<Database>(url, chave, { auth: { persistSession: false } });
 
-async function entrar(fim: number): Promise<Cliente> {
+async function entrar(): Promise<Cliente> {
   const c = novoCliente();
-  const phone = `+552390000000${fim}`;
-  const envio = await c.auth.signInWithOtp({ phone });
-  if (envio.error) throw envio.error;
+  const { error } = await c.auth.signInAnonymously();
+  if (error) throw error;
+  return c;
+}
+
+/** Sessão por celular: existe no Supabase, mas não pode abrir nada. */
+async function entrarPorCelular(phone: string): Promise<Cliente> {
+  const c = novoCliente();
+  await c.auth.signInWithOtp({ phone });
   const { error } = await c.auth.verifyOtp({ phone, token: "123456", type: "sms" });
   if (error) throw error;
   return c;
@@ -52,7 +58,7 @@ let evento: { codigo: string; id: string };
 let idAna: string;
 
 beforeAll(async () => {
-  [rafa, ana, intruso] = await Promise.all([entrar(1), entrar(2), entrar(3)]);
+  [rafa, ana, intruso] = await Promise.all([entrar(), entrar(), entrar()]);
   await rafa.rpc("salvar_nome", { p_nome: "Rafa" });
   await intruso.rpc("salvar_nome", { p_nome: "Zé" });
   evento = await criar(rafa);
@@ -63,7 +69,7 @@ beforeAll(async () => {
   if (error) throw error;
 });
 
-describe("sem código confirmado", () => {
+describe("sem sessão do app", () => {
   it("visitante não lê nada nem chama função", async () => {
     const c = novoCliente();
     for (const t of TABELAS) expect((await ler(c, t)).error, t).not.toBeNull();
@@ -71,40 +77,23 @@ describe("sem código confirmado", () => {
     expect((await c.rpc("meus_convites")).error).not.toBeNull();
   });
 
-  it("não cria conta por e-mail nem anônima", async () => {
-    const c = novoCliente();
-    expect((await c.auth.signUp({ email: "x@exemplo.com", password: "Senha-forte-123" })).error).not.toBeNull();
-    expect((await c.auth.signInAnonymously()).error).not.toBeNull();
-  });
-
-  it("cadastro por senha com o celular de outra pessoa não dá acesso, nem depois que ela entra", async () => {
-    const golpista = novoCliente();
-    const phone = "+5523900000004";
-    const cadastro = await golpista.auth.signUp({ phone, password: "Senha-do-golpista-1" });
-    expect(cadastro.data.session).toBeNull();
-    await new Promise((ok) => setTimeout(ok, 1200)); // intervalo mínimo entre códigos
-    const vitima = await entrar(4);
-    await vitima.rpc("salvar_nome", { p_nome: "Vítima" });
-    await criar(vitima);
-    await golpista.auth.signInWithPassword({ phone, password: "Senha-do-golpista-1" });
-    expect((await ler(golpista, "eventos")).data ?? []).toEqual([]);
-    expect((await ler(golpista, "perfis")).data ?? []).toEqual([]);
-    expect((await golpista.rpc("salvar_nome", { p_nome: "Golpe" })).error).not.toBeNull();
-  });
-
-  it("senha definida depois também não abre os dados", async () => {
-    const senha = "Outra-senha-forte-1";
-    await intruso.auth.updateUser({ password: senha });
-    const c = novoCliente();
-    await c.auth.signInWithPassword({ phone: "+5523900000003", password: senha });
-    expect((await ler(c, "perfis")).data ?? []).toEqual([]);
-  });
-
-  it("código errado não entra", async () => {
-    const c = novoCliente();
-    await c.auth.signInWithOtp({ phone: "+5523900000004" });
-    const r = await c.auth.verifyOtp({ phone: "+5523900000004", token: "000000", type: "sms" });
+  it("não cria conta por e-mail", async () => {
+    const r = await novoCliente().auth.signUp({ email: "x@exemplo.com", password: "Senha-forte-123" });
     expect(r.error).not.toBeNull();
+  });
+
+  it("sessão que não é a do app não lê nem grava nada", async () => {
+    const c = await entrarPorCelular("+5523900000004");
+    expect((await c.rpc("salvar_nome", { p_nome: "Golpe" })).error).not.toBeNull();
+    expect((await c.rpc("ver_convite", { p_codigo: evento.codigo })).error).not.toBeNull();
+    for (const t of TABELAS) expect((await ler(c, t)).data ?? [], t).toEqual([]);
+  });
+
+  it("dizer que é anônimo nos dados editáveis da conta não engana o banco", async () => {
+    const c = await entrarPorCelular("+5523900000003");
+    await c.auth.updateUser({ data: { is_anonymous: true } });
+    await c.auth.refreshSession();
+    expect((await c.rpc("salvar_nome", { p_nome: "Golpe" })).error).not.toBeNull();
   });
 });
 
