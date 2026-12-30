@@ -33,7 +33,7 @@ O protótipo (`prototipo-racha.html`, na raiz) é a referência de telas, textos
 ## Stack
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript estrito, Tailwind 4, Vitest 5, npm.
-- Deploy na Vercel. Supabase: banco, Auth por celular e Realtime prontos no ambiente local; **ainda não há projeto na nuvem**. Storage e assistente de IA ainda não existem.
+- Deploy na Vercel. Supabase: banco, Auth por celular e Realtime prontos no ambiente local. Na nuvem, o projeto `racha` (São Paulo) já tem o banco, mas **a entrada por celular ainda não foi configurada**. Storage e assistente de IA ainda não existem.
 - TypeScript fica no 6: o `eslint-config-next` 16 não funciona com o 7.
 - O Next muda entre versões. Antes de usar uma API, leia o guia em `node_modules/next/dist/docs/`.
 
@@ -100,6 +100,6 @@ O app guarda celular, chave Pix (às vezes CPF), fotos de notas e conversas. O r
 
 - Supabase: desligar e-mail e login anônimo; ligar a confirmação de celular; código de 6 dígitos com validade de 5 minutos e 60 segundos entre envios; nenhum número de teste. Não use `supabase config push`: a configuração local tem números de teste.
 - SMS: ligar CAPTCHA (golpistas disparam SMS em massa para gerar custo), limitar o envio ao Brasil e pôr teto de gasto no provedor. A tela de entrada ainda precisa enviar o CAPTCHA.
-- Rodar os avisos de segurança do Supabase depois de aplicar as migrações.
+- Rodar os avisos de segurança do Supabase depois de aplicar as migrações. O aviso sobre funções `SECURITY DEFINER` chamáveis por quem entrou é esperado: é o desenho da escrita, coberto por `npm run test:banco`.
 
 O protótipo não segue estas regras: identifica por hash do celular sem confirmação, lê todos os dados no navegador e põe a chave Pix no convite. Copie dele as telas, não o acesso a dados.
