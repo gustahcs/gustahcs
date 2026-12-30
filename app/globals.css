@@ -2,6 +2,7 @@
 
 /* O protótipo é só referência: não deve gerar classes. */
 @source not "../prototipo-racha.html";
+@source not "../CLAUDE.md";
 
 /* Cores do protótipo. light-dark() acompanha o tema do aparelho. */
 :root {
@@ -23,5 +24,107 @@
   --color-azul: light-dark(#0071ec, #0974df);
   --color-link: light-dark(#0062ce, #4aa3ff);
   --color-erro: light-dark(#d70015, #ff6961);
-  --color-ok: light-dark(#34c759, #30d158);
+  --color-ok: light-dark(#248a3d, #30b14c);
+  --color-avatar: light-dark(#74747b, #5a5a60);
+  --color-vidro: light-dark(#f9f9fbc7, #1c1c1ec7);
+  --color-borda: light-dark(#0000001a, #ffffff24);
+  --color-trilho: light-dark(#7676801f, #7676803d);
+  --color-aba: light-dark(#fff, #636366);
+  --color-desligado: light-dark(#8e8e93, #636366);
+
+  /* A partir daqui, conversa e contas ficam lado a lado. */
+  --breakpoint-largo: 860px;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-suave: light-dark(#48484c, #c7c7cc);
+    --color-linha: light-dark(#77777c, #8e8e93);
+  }
+}
+
+@layer base {
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  ::placeholder {
+    color: var(--color-suave);
+    opacity: 1;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: 2px;
+  }
+}
+
+@utility vidro {
+  background: var(--color-vidro);
+  backdrop-filter: blur(24px) saturate(180%);
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-celula);
+    backdrop-filter: none;
+  }
+}
+
+/* Lista agrupada: cartão com linhas separadas por um fio. */
+@utility grupo {
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--color-celula);
+  & :focus-visible {
+    outline-offset: -3px;
+  }
+}
+@utility linha {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  & + &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 16px;
+    height: 0.5px;
+    background: var(--color-linha);
+  }
+}
+@utility botao {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 25px;
+  padding: 11px 16px;
+  background: var(--color-preenchido);
+  color: var(--color-link);
+  font-weight: 600;
+  touch-action: manipulation;
+  &:active {
+    opacity: 0.7;
+  }
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+@utility botao-principal {
+  background: var(--color-azul);
+  color: #fff;
+}
+@utility botao-texto {
+  min-height: 44px;
+  padding: 8px;
+  color: var(--color-link);
+  touch-action: manipulation;
+  &:active {
+    opacity: 0.7;
+  }
 }

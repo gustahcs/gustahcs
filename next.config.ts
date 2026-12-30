@@ -1,14 +1,13 @@
 import type { NextConfig } from "next";
 
 const cabecalhosDeSeguranca = [
-  // Não limita scripts: isso exigiria nonce e tiraria as páginas do cache.
-  {
-    key: "Content-Security-Policy",
-    value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
-  },
+  // A política de scripts e conexões fica no proxy.ts, que muda a cada resposta.
   // O link do evento dá acesso a ele: não pode ir para outros sites.
   { key: "Referrer-Policy", value: "same-origin" },
   { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000" },
   { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
 ];
 

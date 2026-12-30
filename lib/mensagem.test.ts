@@ -9,11 +9,11 @@ it.each([
   ["gelo 15 reais", "gelo", 1500],
   ["deu 30.", "Compra", 3000],
 ])("lê a compra em %j", (texto, item, valor) => {
-  expect(lerMensagemSimples(texto)).toEqual({ tipo: "compra", item, valor });
+  expect(lerMensagemSimples(texto)).toEqual({ tipo: "compra", item, valor, duvidoso: false });
 });
 
 it.each(["fiz o pix de 50", "Mandei 50", "transferi R$ 50,00"])("lê o Pix em %j", (texto) => {
-  expect(lerMensagemSimples(texto)).toEqual({ tipo: "pix", valor: 5000 });
+  expect(lerMensagemSimples(texto)).toEqual({ tipo: "pix", valor: 5000, duvidoso: false });
 });
 
 it.each(["", "comprei a carne", "vou levar 2 kg", "chego às 15h"])(
@@ -23,4 +23,11 @@ it.each(["", "comprei a carne", "vou levar 2 kg", "chego às 15h"])(
 
 it("compara nomes sem acento nem maiúsculas", () => {
   expect(normalizarTexto(" Léo ")).toBe("leo");
+});
+
+it("desconfia de número que pode ser quantidade", () => {
+  expect(lerMensagemSimples("comprei 3 cervejas")?.duvidoso).toBe(true);
+  expect(lerMensagemSimples("paguei 120 na carne")?.duvidoso).toBe(true);
+  expect(lerMensagemSimples("deu 120 a carne")?.duvidoso).toBe(false);
+  expect(lerMensagemSimples("120 reais de carne")?.duvidoso).toBe(false);
 });

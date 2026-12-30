@@ -33,7 +33,7 @@ O protótipo (`prototipo-racha.html`, na raiz) é a referência de telas, textos
 ## Stack
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript estrito, Tailwind 4, Vitest 5, npm.
-- Deploy na Vercel. Supabase (banco, Realtime, Storage, Auth) previsto, **ainda não instalado**.
+- Deploy na Vercel. Supabase: banco, Auth por celular e Realtime prontos no ambiente local; **ainda não há projeto na nuvem**. Storage e assistente de IA ainda não existem.
 - TypeScript fica no 6: o `eslint-config-next` 16 não funciona com o 7.
 - O Next muda entre versões. Antes de usar uma API, leia o guia em `node_modules/next/dist/docs/`.
 
@@ -47,12 +47,21 @@ O protótipo (`prototipo-racha.html`, na raiz) é a referência de telas, textos
 | `npm run lint` / `npm run typecheck` | ESLint / tipos |
 | `npm run build` | build de produção |
 | `npm run check` | tudo acima; rode antes de concluir |
+| `npm run banco` | sobe o Supabase local (precisa de Docker); copie `.env.example` para `.env.local` |
+| `npm run test:banco` | **zera o banco local** e roda os testes de ataque; rode ao mexer em `supabase/`, `servidor/` ou `app/acoes.ts` |
+| `npm run banco:tipos` | gera `servidor/banco.ts` depois de mudar o banco |
+
+No local, entre com (23) 90000-0001 a 0004 e o código 123456.
 
 ## Estrutura
 
 - `app/`: rotas e telas. As cores do protótipo são tokens em `app/globals.css` (`bg-grupo`, `text-suave`...).
+- `app/acoes.ts`: todas as Server Actions. `executar` recebe as ações de dentro do evento.
+- `components/`: telas. `evento/tela-evento.tsx` serve ao exemplo (`/exemplo`, sem servidor) e ao app real (`evento-ao-vivo.tsx`).
+- `servidor/`: cliente do Supabase e leituras, só no servidor. `proxy.ts` renova a sessão e define a política de scripts.
+- `supabase/migrations/`: tabelas, regras de acesso e funções. Migração já aplicada na nuvem não se edita: crie outra.
 - `lib/`: regras puras, com o teste ao lado (`contas.ts`, `contas.test.ts`).
-  - `dinheiro.ts` lê e formata reais; `contas.ts` divide e calcula saldos; `pix.ts` valida chaves e gera o copia e cola; `mensagem.ts` lê mensagens sem o assistente; `texto.ts` compara nomes.
+  - `dinheiro.ts` lê e formata reais; `contas.ts` divide e calcula saldos; `pix.ts` valida chaves e gera o copia e cola; `mensagem.ts` lê mensagens sem o assistente; `texto.ts` compara nomes; `evento.ts` tem os tipos, `aplicarAcao` (resposta imediata da tela) e `lerAcao` (validação).
 
 ## Convenções
 
@@ -72,6 +81,10 @@ O app guarda celular, chave Pix (às vezes CPF), fotos de notas e conversas. O r
 - **Repositório:** nada de segredo, dado real ou print de usuário em código, teste, commit ou log. Use dados fictícios.
 - **Chaves:** a chave secreta do Supabase e a do provedor de IA só existem no servidor, em módulos com `import "server-only"`. Nunca use `NEXT_PUBLIC_` nelas.
 - **Banco:** RLS ligada em toda tabela desde a migração que a cria. Só participantes leem um evento; só o organizador o edita. Teste também o acesso negado.
+- **Escrita:** o navegador e o servidor não gravam em tabelas, só chamam funções `security definer` com `set search_path = ''`. Cada uma começa com `exigir_participante` ou `exigir_organizador`. Função nova precisa de `grant` explícito e de um teste de ataque.
+- **Sessão:** só vale a aberta por código (`privado.usuario()` confere). Fica em cookie `HttpOnly`; o navegador recebe apenas o passe curto do tempo real.
+- **Erros:** só mensagens com código `RA001` chegam à tela.
+- **Golpe do Pix:** trocar a chave gera um aviso na conversa. Não remova. Convite e cobrança não levam a chave.
 - **Realtime e Storage:** as mesmas regras do banco. Fotos em bucket privado, com link assinado de curta duração.
 - **Servidor:** toda Server Action e rota confere sessão, participação no evento e formato da entrada. Nunca confie em id, papel ou valor vindos do navegador.
 - **Link do evento:** código aleatório de pelo menos 128 bits, que o organizador possa trocar. Quem tem só o link vê o mínimo para entrar: nada de celulares, chave Pix ou conversa. Página do evento com `noindex`.
@@ -82,5 +95,11 @@ O app guarda celular, chave Pix (às vezes CPF), fotos de notas e conversas. O r
 - **Assistente:** envie só o necessário (nomes, itens e valores), nunca celular ou chave Pix. Ele só propõe ações; o servidor valida e grava.
 - **Logs:** sem celular, chave Pix, conversa, foto ou link do evento.
 - **Exclusão:** apagar um evento apaga também conversas e fotos.
+
+### Antes de publicar
+
+- Supabase: desligar e-mail e login anônimo; ligar a confirmação de celular; código de 6 dígitos com validade de 5 minutos e 60 segundos entre envios; nenhum número de teste. Não use `supabase config push`: a configuração local tem números de teste.
+- SMS: ligar CAPTCHA (golpistas disparam SMS em massa para gerar custo), limitar o envio ao Brasil e pôr teto de gasto no provedor. A tela de entrada ainda precisa enviar o CAPTCHA.
+- Rodar os avisos de segurança do Supabase depois de aplicar as migrações.
 
 O protótipo não segue estas regras: identifica por hash do celular sem confirmação, lê todos os dados no navegador e põe a chave Pix no convite. Copie dele as telas, não o acesso a dados.
